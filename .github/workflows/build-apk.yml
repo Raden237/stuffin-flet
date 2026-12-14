@@ -1,0 +1,48 @@
+New-Item -ItemType Directory -Path ".github\workflows" -Force | Out-Null
+@"
+name: Build Stuffin Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build Android APK
+        run: |
+          flet build apk --project "Stuffin" --product "Stuffin" --org "com.stuffin.app"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Stuffin-Android-APK
+          path: build/apk/*.apk
+"@ | Set-Content -Path ".github\workflows\build-apk.yml" -Encoding UTF8
