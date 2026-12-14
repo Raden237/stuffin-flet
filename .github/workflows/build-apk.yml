@@ -1,16 +1,14 @@
-New-Item -ItemType Directory -Path ".github\workflows" -Force | Out-Null
-@"
 name: Build Stuffin Android APK
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -45,4 +43,3 @@ jobs:
         with:
           name: Stuffin-Android-APK
           path: build/apk/*.apk
-"@ | Set-Content -Path ".github\workflows\build-apk.yml" -Encoding UTF8
